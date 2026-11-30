@@ -19,8 +19,8 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 	db, err := database.InitDataBase(
 		databasetype.Sqlite,
 		":memory:?_pragma=foreign_keys(1)",
-		&user.User{},
 		&Article{},
+		&user.User{},
 		&SegmentData{},
 	)
 	if err != nil {
@@ -49,6 +49,7 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 	newArticle := NewArticle(
 		articleID,
 		userID,
+		"a1",
 	)
 	err = AddArticleToDatabase(
 		ctx,
@@ -58,12 +59,27 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	isArticleExists, err := ArticleExists(
+		ctx,
+		db,
+		articleID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !isArticleExists {
+		t.Fatalf(
+			"article with id %s does not exist",
+			articleID,
+		)
+	}
 	// Initialize segments
 	segment1ID := uuid.NewString()
 	segment1, err := NewSegment(
 		types.Markdown,
 		segment1ID,
 		articleID,
+		0,
 	)
 	err = AddSegment(
 		ctx,
@@ -78,6 +94,7 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 		types.Markdown,
 		segment2ID,
 		articleID,
+		1,
 	)
 	err = AddSegment(
 		ctx,
@@ -86,5 +103,259 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 	)
 	if err != nil {
 		t.Fatal(err)
+	}
+	segment1Exists, err := SegmentExists(
+		ctx,
+		db,
+		segment1ID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !segment1Exists {
+		t.Fatalf(
+			"expected segment 1 with id %s exists",
+			segment1ID,
+		)
+	}
+	segment2Exists, err := SegmentExists(
+		ctx,
+		db,
+		segment2ID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !segment2Exists {
+		t.Fatalf(
+			"expected segment 1 with id %s exists",
+			segment2ID,
+		)
+	}
+	// Get the two segments with article id
+	segments, err := GetSegmentsWithArticleID(
+		ctx,
+		db,
+		articleID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(segments) != 2 {
+		t.Fatalf(
+			"expected length of segments for article %s to be %d, got %d",
+			articleID,
+			2,
+			len(segments),
+		)
+	}
+}
+
+// TestDeletion tests the deletion for data
+func TestDeletetion(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	// Initialize datas
+	articleID := uuid.NewString()
+	db, err := database.InitDataBase(
+		databasetype.Sqlite,
+		":memory:?_pragma=foreign_keys(1)",
+		&SegmentData{},
+		&Article{},
+		&user.User{},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Initialize user
+	userID := uuid.NewString()
+	newUser, err := user.NewUser(
+		"test",
+		"test",
+		"114514@gmail.com",
+		userID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = user.AddUser(
+		ctx,
+		db,
+		newUser,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Initialize articles
+	newArticle := NewArticle(
+		articleID,
+		userID,
+		"a2",
+	)
+	err = AddArticleToDatabase(
+		ctx,
+		db,
+		newArticle,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	isArticleExists, err := ArticleExists(
+		ctx,
+		db,
+		articleID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !isArticleExists {
+		t.Fatalf(
+			"article with id %s does not exist",
+			articleID,
+		)
+	}
+	// Initialize segments
+	segment1ID := uuid.NewString()
+	segment1, err := NewSegment(
+		types.Markdown,
+		segment1ID,
+		articleID,
+		0,
+	)
+	err = AddSegment(
+		ctx,
+		db,
+		segment1,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	segment2ID := uuid.NewString()
+	segment2, err := NewSegment(
+		types.Markdown,
+		segment2ID,
+		articleID,
+		1,
+	)
+	err = AddSegment(
+		ctx,
+		db,
+		segment2,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	segment1Exists, err := SegmentExists(
+		ctx,
+		db,
+		segment1ID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !segment1Exists {
+		t.Fatalf(
+			"expected segment 1 with id %s exists",
+			segment1ID,
+		)
+	}
+	segment2Exists, err := SegmentExists(
+		ctx,
+		db,
+		segment2ID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !segment2Exists {
+		t.Fatalf(
+			"expected segment 1 with id %s exists",
+			segment2ID,
+		)
+	}
+	// DeleteArticle to see whether the article is deleted
+	err = DeleteArticle(
+		ctx,
+		db,
+		articleID,
+		userID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	segment1ExistsAfterArticleDeleted, err := SegmentExists(
+		ctx,
+		db,
+		segment1ID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if segment1ExistsAfterArticleDeleted {
+		t.Fatalf(
+			"expected segment %s get deleted with article %s",
+			articleID,
+			segment1ID,
+		)
+	}
+	segment2ExistsAfterArticleDeleted, err := SegmentExists(
+		ctx,
+		db,
+		segment2ID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if segment2ExistsAfterArticleDeleted {
+		t.Fatalf(
+			"expected segment %s get deleted with article %s",
+			articleID,
+			segment2ID,
+		)
+	}
+	err = AddArticleToDatabase(
+		ctx,
+		db,
+		newArticle,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Delee user to see whether article is deleted
+	err = user.DeleteUser(
+		ctx,
+		db,
+		userID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hasUser, err := user.HasUser(
+		ctx,
+		db,
+		userID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if hasUser {
+		t.Fatalf(
+			"expected user with id %s to get deleted",
+			userID,
+		)
+	}
+	hasArticle, err := ArticleExists(
+		ctx,
+		db,
+		articleID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if hasArticle {
+		t.Fatalf(
+			"expected article with id %s to get deleted",
+			articleID,
+		)
 	}
 }
