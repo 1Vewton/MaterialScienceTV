@@ -1,10 +1,11 @@
-package segments
+package articles
 
 import (
 	"testing"
 
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/database"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/database/databasetype"
+	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments/types"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/user"
 	"github.com/google/uuid"
@@ -21,7 +22,7 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 		":memory:?_pragma=foreign_keys(1)",
 		&Article{},
 		&user.User{},
-		&SegmentData{},
+		&segments.SegmentData{},
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -75,13 +76,13 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 	}
 	// Initialize segments
 	segment1ID := uuid.NewString()
-	segment1, err := NewSegment(
+	segment1, err := segments.NewSegment(
 		types.Markdown,
 		segment1ID,
 		articleID,
 		0,
 	)
-	err = AddSegment(
+	err = segments.AddSegment(
 		ctx,
 		db,
 		segment1,
@@ -90,13 +91,13 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 		t.Fatal(err)
 	}
 	segment2ID := uuid.NewString()
-	segment2, err := NewSegment(
+	segment2, err := segments.NewSegment(
 		types.Markdown,
 		segment2ID,
 		articleID,
 		1,
 	)
-	err = AddSegment(
+	err = segments.AddSegment(
 		ctx,
 		db,
 		segment2,
@@ -104,7 +105,7 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	segment1Exists, err := SegmentExists(
+	segment1Exists, err := segments.SegmentExists(
 		ctx,
 		db,
 		segment1ID,
@@ -118,7 +119,7 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 			segment1ID,
 		)
 	}
-	segment2Exists, err := SegmentExists(
+	segment2Exists, err := segments.SegmentExists(
 		ctx,
 		db,
 		segment2ID,
@@ -160,7 +161,7 @@ func TestDeletetion(t *testing.T) {
 	db, err := database.InitDataBase(
 		databasetype.Sqlite,
 		":memory:?_pragma=foreign_keys(1)",
-		&SegmentData{},
+		&segments.SegmentData{},
 		&Article{},
 		&user.User{},
 	)
@@ -216,13 +217,13 @@ func TestDeletetion(t *testing.T) {
 	}
 	// Initialize segments
 	segment1ID := uuid.NewString()
-	segment1, err := NewSegment(
+	segment1, err := segments.NewSegment(
 		types.Markdown,
 		segment1ID,
 		articleID,
 		0,
 	)
-	err = AddSegment(
+	err = segments.AddSegment(
 		ctx,
 		db,
 		segment1,
@@ -231,13 +232,13 @@ func TestDeletetion(t *testing.T) {
 		t.Fatal(err)
 	}
 	segment2ID := uuid.NewString()
-	segment2, err := NewSegment(
+	segment2, err := segments.NewSegment(
 		types.Markdown,
 		segment2ID,
 		articleID,
 		1,
 	)
-	err = AddSegment(
+	err = segments.AddSegment(
 		ctx,
 		db,
 		segment2,
@@ -245,7 +246,7 @@ func TestDeletetion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	segment1Exists, err := SegmentExists(
+	segment1Exists, err := segments.SegmentExists(
 		ctx,
 		db,
 		segment1ID,
@@ -259,7 +260,7 @@ func TestDeletetion(t *testing.T) {
 			segment1ID,
 		)
 	}
-	segment2Exists, err := SegmentExists(
+	segment2Exists, err := segments.SegmentExists(
 		ctx,
 		db,
 		segment2ID,
@@ -283,7 +284,7 @@ func TestDeletetion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	segment1ExistsAfterArticleDeleted, err := SegmentExists(
+	segment1ExistsAfterArticleDeleted, err := segments.SegmentExists(
 		ctx,
 		db,
 		segment1ID,
@@ -298,7 +299,7 @@ func TestDeletetion(t *testing.T) {
 			segment1ID,
 		)
 	}
-	segment2ExistsAfterArticleDeleted, err := SegmentExists(
+	segment2ExistsAfterArticleDeleted, err := segments.SegmentExists(
 		ctx,
 		db,
 		segment2ID,

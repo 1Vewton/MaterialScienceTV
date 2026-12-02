@@ -1,8 +1,9 @@
-package segments
+package articles
 
 import (
 	"context"
 
+	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/user"
 
 	"gorm.io/gorm"
@@ -12,7 +13,7 @@ import (
 type Article struct {
 	ArticleID   string `gorm:"primaryKey"`
 	ArticleName string
-	Segments    []*SegmentData `gorm:"foreignKey:ArticleBelongedID;constraint:OnDelete:CASCADE,OnUpdate:CASCADE;"`
+	Segments    []*segments.SegmentData `gorm:"foreignKey:ArticleBelongedID;constraint:OnDelete:CASCADE,OnUpdate:CASCADE;"`
 	MasterID    string
 	User        *user.User `gorm:"foreignkey:MasterID;references:UserID;constraint:OnDelete:CASCADE,OnUpdate:CASCADE;"`
 }
@@ -84,9 +85,9 @@ func GetSegmentsWithArticleID(
 	ctx context.Context,
 	db *gorm.DB,
 	articleID string,
-) ([]*SegmentData, error) {
-	return gorm.G[*SegmentData](db).Where(
-		&SegmentData{
+) ([]*segments.SegmentData, error) {
+	return gorm.G[*segments.SegmentData](db).Where(
+		&segments.SegmentData{
 			ArticleBelongedID: articleID,
 		},
 	).Find(ctx)
