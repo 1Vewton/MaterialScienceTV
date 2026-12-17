@@ -66,3 +66,17 @@ func FontExists(
 	}
 	return false, nil
 }
+
+// DeleteFont deletes font
+func DeleteFont(
+	ctx context.Context,
+	db *gorm.DB,
+	fontID string,
+) error {
+	_, err := gorm.G[*Font](db).Where(
+		&Font{
+			FontID: fontID,
+		},
+	).Delete(ctx)
+	return err
+}
