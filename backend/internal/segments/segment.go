@@ -2,10 +2,12 @@ package segments
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sort"
 
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments/form"
+	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments/markdown"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments/types"
 	"gorm.io/gorm"
 )
@@ -39,6 +41,26 @@ func NewSegment(
 		Sequence:          sequence,
 		Data:              converted,
 	}, nil
+}
+
+// GetContent converts segment data to the byte content it has
+func (s *SegmentData) GetContent() (form.SegmentInterface, error) {
+	if s.Data == nil {
+		return nil, errors.New(
+			"expected the content fetched not to be nil",
+		)
+	}
+	switch s.SegmentType {
+	case types.Markdown:
+		return markdown.FromBytes(
+			s.Data,
+		)
+	default:
+		return nil, fmt.Errorf(
+			"segment type %d does not exists",
+			s.SegmentType,
+		)
+	}
 }
 
 // AddSegment adds new segment

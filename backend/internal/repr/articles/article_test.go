@@ -1,10 +1,12 @@
 package articles
 
 import (
+	"os"
 	"testing"
 
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/database"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/database/databasetype"
+	"github.com/1Vewton/MaterialScienceTV/backend/internal/fonts"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments/markdown"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments/types"
@@ -167,6 +169,32 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 			articleID,
 			2,
 			len(segments),
+		)
+	}
+	const newArticleName string = "New Article"
+	err = SetArticleName(
+		ctx,
+		db,
+		articleID,
+		newArticleName,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	articleData, err := GetArticle(
+		ctx,
+		db,
+		articleID,
+		userID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if articleData.ArticleName != newArticleName {
+		t.Fatalf(
+			"expected %s, got %s",
+			newArticleName,
+			articleData.ArticleName,
 		)
 	}
 }
@@ -393,6 +421,119 @@ func TestDeletetion(t *testing.T) {
 		t.Fatalf(
 			"expected article with id %s to get deleted",
 			articleID,
+		)
+	}
+}
+
+// TestSegmentMarshalAndUnmarshal of datas
+func TestSegmentMarshalAndUnmarshal(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	// Connect to database
+	db, err := database.InitDataBase(
+		databasetype.Sqlite,
+		":memory:?_pragma=foreign_keys(1)",
+		&user.User{},
+		&Article{},
+		&fonts.Font{},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Prepare datas
+	const testFontPath string = "./testdata/Romance Delighter.ttf"
+	expectedContent := `
+原神牛逼
+	`
+	fontID := uuid.NewString()
+	userID := uuid.NewString()
+	segmentID := uuid.NewString()
+	articleID := uuid.NewString()
+	newUser, err := user.NewUser(
+		"test",
+		"User@114514",
+		"114514@gmail.com",
+		userID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = user.AddUser(
+		ctx,
+		db,
+		newUser,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	blackColor := color.NewColorCode(
+		1.0,
+		1.0,
+		1.0,
+		1.0,
+	)
+	whiteColor := color.NewColorCode(
+		0.0,
+		0.0,
+		0.0,
+		1.0,
+	)
+	fontData, err := os.ReadFile(
+		testFontPath,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fontDataCreated := fonts.NewFontData(
+		fontID,
+		"test",
+		userID,
+		fontData,
+		false,
+	)
+	fonts.CreateFont(
+		ctx,
+		db,
+		fontDataCreated,
+	)
+	newArticle := NewArticle(
+		articleID,
+		userID,
+		"test article",
+	)
+	err = AddArticleToDatabase(
+		ctx,
+		db,
+		newArticle,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Creating segment
+	newSegment := markdown.NewSegment(
+		expectedContent,
+		fontID,
+		blackColor,
+		whiteColor,
+	)
+	newSegmentAdded, err := segments.NewSegment(
+		types.Markdown,
+		segmentID,
+		articleID,
+		0,
+		newSegment,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	contentFetched, err := newSegmentAdded.GetContent()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, ok := contentFetched.(*markdown.Segment)
+	if !ok {
+		t.Fatal(
+			"the data should be markdown segment",
 		)
 	}
 }
