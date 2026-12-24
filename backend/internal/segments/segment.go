@@ -3,7 +3,9 @@ package segments
 import (
 	"context"
 	"fmt"
+	"sort"
 
+	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments/form"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments/types"
 	"gorm.io/gorm"
 )
@@ -24,12 +26,18 @@ func NewSegment(
 	id string,
 	articleID string,
 	sequence int,
+	segmentData form.SegmentInterface,
 ) (*SegmentData, error) {
+	converted, err := segmentData.ToBytes()
+	if err != nil {
+		return nil, err
+	}
 	return &SegmentData{
 		SegmentType:       segmentType,
 		SegmentID:         id,
 		ArticleBelongedID: articleID,
 		Sequence:          sequence,
+		Data:              converted,
 	}, nil
 }
 
@@ -101,4 +109,27 @@ func SequenceOccupied(
 		return true, nil
 	}
 	return false, nil
+}
+
+// SegmentList defines the list of segment
+type SegmentList []*SegmentData
+
+// Len gets the length of segment list
+func (l SegmentList) Len() int {
+	return len(l)
+}
+
+// Less checks if the sequence for idx i is smaller than idx j
+func (l SegmentList) Less(i, j int) bool {
+	return l[i].Sequence < l[j].Sequence
+}
+
+// Swap swaps i and jth element
+func (l SegmentList) Swap(i, j int) {
+	l[i], l[j] = l[j], l[i]
+}
+
+// Sort sorts the sequences
+func (l SegmentList) Sort() {
+	sort.Sort(l)
 }

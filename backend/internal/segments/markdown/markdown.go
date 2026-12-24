@@ -33,5 +33,30 @@ func NewSegment(
 func FromBytes(
 	bytesData []byte,
 ) (*Segment, error) {
-	return nil, nil
+	newSegment := &Segment{}
+	_, err := newSegment.UnmarshalMsg(
+		bytesData,
+	)
+	return newSegment, err
+}
+
+// ToBytes converts segment to bytes data
+func (segment *Segment) ToBytes() ([]byte, error) {
+	return segment.MarshalMsg(nil)
+}
+
+// Equals checks if two markdown segments are equal
+func (segment *Segment) Equals(
+	another *Segment,
+) bool {
+	if segment == nil || another == nil {
+		if segment == nil && another == nil {
+			return true
+		}
+		return false
+	}
+	return another.BackgroundColor.Equals(segment.BackgroundColor) &&
+		another.FontColor.Equals(segment.BackgroundColor) &&
+		segment.Content == another.Content &&
+		segment.FontID == another.FontID
 }

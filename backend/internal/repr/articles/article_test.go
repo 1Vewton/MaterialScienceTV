@@ -6,8 +6,10 @@ import (
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/database"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/database/databasetype"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments"
+	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments/markdown"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments/types"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/user"
+	"github.com/1Vewton/MaterialScienceTV/backend/pkg/color"
 	"github.com/google/uuid"
 )
 
@@ -75,12 +77,28 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 		)
 	}
 	// Initialize segments
+	fontID := uuid.NewString()
+	testSegment := markdown.NewSegment(
+		"114514",
+		fontID,
+		color.NewColorCode(
+			1.0,
+			1.0,
+			1, 0,
+		),
+		color.NewColorCode(
+			1.0,
+			1.0,
+			1, 0,
+		),
+	)
 	segment1ID := uuid.NewString()
 	segment1, err := segments.NewSegment(
 		types.Markdown,
 		segment1ID,
 		articleID,
 		0,
+		testSegment,
 	)
 	err = segments.AddSegment(
 		ctx,
@@ -96,6 +114,7 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 		segment2ID,
 		articleID,
 		1,
+		testSegment,
 	)
 	err = segments.AddSegment(
 		ctx,
@@ -216,12 +235,28 @@ func TestDeletetion(t *testing.T) {
 		)
 	}
 	// Initialize segments
+	fontID := uuid.NewString()
+	testSegment := markdown.NewSegment(
+		"114514",
+		fontID,
+		color.NewColorCode(
+			1.0,
+			1.0,
+			1, 0,
+		),
+		color.NewColorCode(
+			1.0,
+			1.0,
+			1, 0,
+		),
+	)
 	segment1ID := uuid.NewString()
 	segment1, err := segments.NewSegment(
 		types.Markdown,
 		segment1ID,
 		articleID,
 		0,
+		testSegment,
 	)
 	err = segments.AddSegment(
 		ctx,
@@ -237,6 +272,7 @@ func TestDeletetion(t *testing.T) {
 		segment2ID,
 		articleID,
 		1,
+		testSegment,
 	)
 	err = segments.AddSegment(
 		ctx,

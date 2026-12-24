@@ -85,7 +85,7 @@ func GetSegmentsWithArticleID(
 	ctx context.Context,
 	db *gorm.DB,
 	articleID string,
-) ([]*segments.SegmentData, error) {
+) (segments.SegmentList, error) {
 	return gorm.G[*segments.SegmentData](db).Where(
 		&segments.SegmentData{
 			ArticleBelongedID: articleID,
