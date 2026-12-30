@@ -105,6 +105,7 @@ type Mutation {
   deleteTodo(input: DeleteTodoParam!): Info!
   # createArticle creates article
   createArticle(input: NewArticleParam!): NewArticleInfo!
+  # deleteArticle deletes one article
 }
 
 # Query: Get data

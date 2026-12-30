@@ -9,7 +9,7 @@ type PropertyType string
 
 const (
 	// ContinuousFloatData defines continuous float64 data
-	ContinuousFloatata PropertyType = "ContFloat"
+	ContinuousFloatData PropertyType = "ContFloat"
 	// DiscreteIntegerData defines discrete integer data
 	DiscreteIntegerData PropertyType = "Discrete"
 )
