@@ -434,6 +434,7 @@ func TestSegmentMarshalAndUnmarshal(t *testing.T) {
 		databasetype.Sqlite,
 		":memory:?_pragma=foreign_keys(1)",
 		&user.User{},
+		&segments.SegmentData{},
 		&Article{},
 		&fonts.Font{},
 	)
@@ -530,10 +531,68 @@ func TestSegmentMarshalAndUnmarshal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, ok := contentFetched.(*markdown.Segment)
+	contentFetchedToMarkdown, ok := contentFetched.(*markdown.Segment)
 	if !ok {
 		t.Fatal(
 			"the data should be markdown segment",
+		)
+	}
+	if contentFetchedToMarkdown.Content != expectedContent {
+		t.Fatalf(
+			"expected %s, got %s",
+			expectedContent,
+			contentFetchedToMarkdown.Content,
+		)
+	}
+	err = segments.AddSegment(
+		ctx,
+		db,
+		newSegmentAdded,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	segmentID2 := uuid.NewString()
+	newSegment2 := markdown.NewSegment(
+		expectedContent,
+		fontID,
+		blackColor,
+		whiteColor,
+	)
+	newSegmentAdded2, err := segments.NewSegment(
+		types.Markdown,
+		segmentID2,
+		articleID,
+		1,
+		newSegment2,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = segments.AddSegment(
+		ctx,
+		db,
+		newSegmentAdded2,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expectedSegmentCount := 2
+	// GetSegments
+	fetchedSegments, err := GetSegmentsWithArticleID(
+		ctx,
+		db,
+		articleID,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lengthOfFetchedSegments := fetchedSegments.Len()
+	if lengthOfFetchedSegments != expectedSegmentCount {
+		t.Fatalf(
+			"expected the length of segments fetched to be %d, got %d",
+			lengthOfFetchedSegments,
+			expectedSegmentCount,
 		)
 	}
 }

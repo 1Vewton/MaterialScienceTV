@@ -16,11 +16,11 @@ import (
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/cookie"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/database"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/database/redismanager"
+	"github.com/1Vewton/MaterialScienceTV/backend/internal/repr/articles"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/todos"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/user"
 	"github.com/1Vewton/MaterialScienceTV/backend/pkg/config"
 	"github.com/1Vewton/MaterialScienceTV/backend/pkg/ids"
-	"github.com/google/uuid"
 )
 
 // CreateTodo is the resolver for the createTodo field.
@@ -124,8 +124,12 @@ func (r *mutationResolver) CreateUser(ctx context.Context, input model.NewUser) 
 		}, errors.New(msg)
 	}
 	// New tmp user
-	token := ids.NewUniqueString("register")
-	newUserID := uuid.NewString()
+	token := ids.NewUniqueString(
+		"register",
+	)
+	newUserID := ids.NewUniqueString(
+		"users",
+	)
 	newTmpUser, err := user.NewTmpUser(
 		newUserID,
 		input.UserName,
@@ -280,6 +284,51 @@ func (r *mutationResolver) DeleteTodo(ctx context.Context, input model.DeleteTod
 	return &model.Info{
 		Success: true,
 		Message: "Todo deleted",
+	}, nil
+}
+
+// CreateArticle is the resolver for the createArticle field.
+func (r *mutationResolver) CreateArticle(ctx context.Context, input model.NewArticleParam) (*model.NewArticleInfo, error) {
+	verifiedUser, exists, err := VerifyUserFromCookie(
+		ctx,
+		redismanager.RedisClient,
+		database.DataBase,
+	)
+	if err != nil {
+		return &model.NewArticleInfo{
+			Success: false,
+			Message: err.Error(),
+		}, err
+	}
+	if !exists {
+		msg := "The user does not exists"
+		return &model.NewArticleInfo{
+			Success: false,
+			Message: msg,
+		}, errors.New(msg)
+	}
+	articleID := ids.NewUniqueString(
+		"article",
+	)
+	newArticle := articles.NewArticle(
+		articleID,
+		verifiedUser.UserID,
+		input.ArticleName,
+	)
+	err = articles.AddArticleToDatabase(
+		ctx,
+		database.DataBase,
+		newArticle,
+	)
+	if err != nil {
+		return &model.NewArticleInfo{
+			Success: false,
+			Message: err.Error(),
+		}, err
+	}
+	return &model.NewArticleInfo{
+		Success:   false,
+		ArticleID: articleID,
 	}, nil
 }
 

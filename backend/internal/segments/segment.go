@@ -91,6 +91,21 @@ func AddSegment(
 	return err
 }
 
+// GetSegment gets the segment by id
+func GetSegment(
+	ctx context.Context,
+	db *gorm.DB,
+	segmentID string,
+	articleID string,
+) (*SegmentData, error) {
+	return gorm.G[*SegmentData](db).Where(
+		&SegmentData{
+			ArticleBelongedID: articleID,
+			SegmentID:         segmentID,
+		},
+	).First(ctx)
+}
+
 // SegmentExists checks if segment exists
 func SegmentExists(
 	ctx context.Context,

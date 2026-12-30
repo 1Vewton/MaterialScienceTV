@@ -55,11 +55,18 @@ type ComplexityRoot struct {
 	}
 
 	Mutation struct {
+		CreateArticle    func(childComplexity int, input model.NewArticleParam) int
 		CreateTodo       func(childComplexity int, input model.NewTodo) int
 		CreateUser       func(childComplexity int, input model.NewUser) int
 		DeleteAccount    func(childComplexity int) int
 		DeleteTodo       func(childComplexity int, input model.DeleteTodoParam) int
 		MarkTodoFinished func(childComplexity int, input model.MarkTodoForm) int
+	}
+
+	NewArticleInfo struct {
+		ArticleID func(childComplexity int) int
+		Message   func(childComplexity int) int
+		Success   func(childComplexity int) int
 	}
 
 	Query struct {
@@ -99,6 +106,7 @@ type MutationResolver interface {
 	MarkTodoFinished(ctx context.Context, input model.MarkTodoForm) (*model.Info, error)
 	DeleteAccount(ctx context.Context) (*model.Info, error)
 	DeleteTodo(ctx context.Context, input model.DeleteTodoParam) (*model.Info, error)
+	CreateArticle(ctx context.Context, input model.NewArticleParam) (*model.NewArticleInfo, error)
 }
 type QueryResolver interface {
 	Todos(ctx context.Context, input model.GetTodoParam) (*model.GetTodoInfo, error)
@@ -175,6 +183,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.LoginInfo.Success(childComplexity), true
 
+	case "Mutation.createArticle":
+		if e.ComplexityRoot.Mutation.CreateArticle == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createArticle_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateArticle(childComplexity, args["input"].(model.NewArticleParam)), true
 	case "Mutation.createTodo":
 		if e.ComplexityRoot.Mutation.CreateTodo == nil {
 			break
@@ -225,6 +244,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.MarkTodoFinished(childComplexity, args["input"].(model.MarkTodoForm)), true
+
+	case "NewArticleInfo.articleID":
+		if e.ComplexityRoot.NewArticleInfo.ArticleID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NewArticleInfo.ArticleID(childComplexity), true
+	case "NewArticleInfo.message":
+		if e.ComplexityRoot.NewArticleInfo.Message == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NewArticleInfo.Message(childComplexity), true
+	case "NewArticleInfo.success":
+		if e.ComplexityRoot.NewArticleInfo.Success == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NewArticleInfo.Success(childComplexity), true
 
 	case "Query.login":
 		if e.ComplexityRoot.Query.Login == nil {
@@ -336,6 +374,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputGetTodoParam,
 		ec.unmarshalInputLoginUserForm,
 		ec.unmarshalInputMarkTodoForm,
+		ec.unmarshalInputNewArticleParam,
 		ec.unmarshalInputNewTodo,
 		ec.unmarshalInputNewUser,
 	)
@@ -464,6 +503,18 @@ func (ec *executionContext) childFields_LoginInfo(ctx context.Context, field gra
 		return ec.fieldContext_LoginInfo_info(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type LoginInfo", field.Name)
+}
+
+func (ec *executionContext) childFields_NewArticleInfo(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "success":
+		return ec.fieldContext_NewArticleInfo_success(ctx, field)
+	case "message":
+		return ec.fieldContext_NewArticleInfo_message(ctx, field)
+	case "articleID":
+		return ec.fieldContext_NewArticleInfo_articleID(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type NewArticleInfo", field.Name)
 }
 
 func (ec *executionContext) childFields_ReturnUser(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -607,6 +658,20 @@ func (ec *executionContext) childFields___Type(ctx context.Context, field graphq
 // endregion ************************** internal!.gotpl ***************************
 
 // region    ***************************** args.gotpl *****************************
+
+func (ec *executionContext) field_Mutation_createArticle_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.NewArticleParam, error) {
+			return ec.unmarshalNNewArticleParam2githubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐNewArticleParam(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
 
 func (ec *executionContext) field_Mutation_createTodo_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
@@ -1174,6 +1239,119 @@ func (ec *executionContext) fieldContext_Mutation_deleteTodo(ctx context.Context
 		return fc, err
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_createArticle(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_createArticle(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().CreateArticle(ctx, fc.Args["input"].(model.NewArticleParam))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.NewArticleInfo) graphql.Marshaler {
+			return ec.marshalNNewArticleInfo2ᚖgithubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐNewArticleInfo(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_createArticle(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_NewArticleInfo(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_createArticle_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _NewArticleInfo_success(ctx context.Context, field graphql.CollectedField, obj *model.NewArticleInfo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_NewArticleInfo_success(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Success, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_NewArticleInfo_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("NewArticleInfo", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _NewArticleInfo_message(ctx context.Context, field graphql.CollectedField, obj *model.NewArticleInfo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_NewArticleInfo_message(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Message, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_NewArticleInfo_message(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("NewArticleInfo", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _NewArticleInfo_articleID(ctx context.Context, field graphql.CollectedField, obj *model.NewArticleInfo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_NewArticleInfo_articleID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ArticleID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_NewArticleInfo_articleID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("NewArticleInfo", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
 func (ec *executionContext) _Query_todos(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -2818,6 +2996,36 @@ func (ec *executionContext) unmarshalInputMarkTodoForm(ctx context.Context, obj 
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputNewArticleParam(ctx context.Context, obj any) (model.NewArticleParam, error) {
+	var it model.NewArticleParam
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"articleName"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "articleName":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("articleName"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ArticleName = data
+		}
+	}
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputNewTodo(ctx context.Context, obj any) (model.NewTodo, error) {
 	var it model.NewTodo
 	if obj == nil {
@@ -3098,6 +3306,61 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_deleteTodo(ctx, field)
 			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "createArticle":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_createArticle(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var newArticleInfoImplementors = []string{"NewArticleInfo"}
+
+func (ec *executionContext) _NewArticleInfo(ctx context.Context, sel ast.SelectionSet, obj *model.NewArticleInfo) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, newArticleInfoImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("NewArticleInfo")
+		case "success":
+			out.Values[i] = ec._NewArticleInfo_success(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "message":
+			out.Values[i] = ec._NewArticleInfo_message(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "articleID":
+			out.Values[i] = ec._NewArticleInfo_articleID(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -3875,6 +4138,25 @@ func (ec *executionContext) marshalNLoginInfo2ᚖgithubᚗcomᚋ1VewtonᚋMateri
 
 func (ec *executionContext) unmarshalNMarkTodoForm2githubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐMarkTodoForm(ctx context.Context, v any) (model.MarkTodoForm, error) {
 	res, err := ec.unmarshalInputMarkTodoForm(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNNewArticleInfo2githubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐNewArticleInfo(ctx context.Context, sel ast.SelectionSet, v model.NewArticleInfo) graphql.Marshaler {
+	return ec._NewArticleInfo(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNNewArticleInfo2ᚖgithubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐNewArticleInfo(ctx context.Context, sel ast.SelectionSet, v *model.NewArticleInfo) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._NewArticleInfo(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNNewArticleParam2githubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐNewArticleParam(ctx context.Context, v any) (model.NewArticleParam, error) {
+	res, err := ec.unmarshalInputNewArticleParam(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 

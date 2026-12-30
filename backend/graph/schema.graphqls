@@ -44,6 +44,13 @@ type GetTodoInfo{
   todos: [Todo]
 }
 
+# NewArticleInfo defines the info for creating new article
+type NewArticleInfo{
+  success: Boolean!
+  message: String!
+  articleID: String!
+}
+
 # NewTodo defines schema for creating todo
 input NewTodo {
   text: String!
@@ -79,6 +86,11 @@ input DeleteTodoParam{
   todoID: String!
 }
 
+# NewArticleParam defines the parameter for creating article
+input NewArticleParam{
+  articleName: String!
+}
+
 # Mutation: Change data
 type Mutation {
   # createTodo creates new todo
@@ -89,7 +101,10 @@ type Mutation {
   markTodoFinished(input: MarkTodoForm!): Info!
   # deleteAccount deletes the account
   deleteAccount: Info!
+  # deleteTodo deletes todo
   deleteTodo(input: DeleteTodoParam!): Info!
+  # createArticle creates article
+  createArticle(input: NewArticleParam!): NewArticleInfo!
 }
 
 # Query: Get data

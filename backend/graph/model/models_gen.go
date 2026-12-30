@@ -40,6 +40,16 @@ type MarkTodoForm struct {
 type Mutation struct {
 }
 
+type NewArticleInfo struct {
+	Success   bool   `json:"success"`
+	Message   string `json:"message"`
+	ArticleID string `json:"articleID"`
+}
+
+type NewArticleParam struct {
+	ArticleName string `json:"articleName"`
+}
+
 type NewTodo struct {
 	Text                 string `json:"text"`
 	DueDateUnixTimestamp int32  `json:"dueDateUnixTimestamp"`
