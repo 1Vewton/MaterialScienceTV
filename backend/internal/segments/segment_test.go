@@ -32,7 +32,7 @@ func TestSorting(t *testing.T) {
 	articleID := uuid.NewString()
 	segmentList := SegmentList{}
 	segment1, err := NewSegment(
-		types.Markdown,
+		types.Markdown.GetID(),
 		segmentID,
 		articleID,
 		1,
@@ -42,7 +42,7 @@ func TestSorting(t *testing.T) {
 		t.Fatal(err)
 	}
 	segment2, err := NewSegment(
-		types.Markdown,
+		types.Markdown.GetID(),
 		segmentID,
 		articleID,
 		0,
@@ -52,7 +52,7 @@ func TestSorting(t *testing.T) {
 		t.Fatal(err)
 	}
 	segment3, err := NewSegment(
-		types.Markdown,
+		types.Markdown.GetID(),
 		segmentID,
 		articleID,
 		3,
@@ -62,7 +62,7 @@ func TestSorting(t *testing.T) {
 		t.Fatal(err)
 	}
 	segment4, err := NewSegment(
-		types.Markdown,
+		types.Markdown.GetID(),
 		segmentID,
 		articleID,
 		2,

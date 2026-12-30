@@ -37,6 +37,10 @@ type DirectiveRoot struct {
 }
 
 type ComplexityRoot struct {
+	AllSegmentTypes struct {
+		SegmentTypes func(childComplexity int) int
+	}
+
 	GetTodoInfo struct {
 		Message func(childComplexity int) int
 		Success func(childComplexity int) int
@@ -59,6 +63,7 @@ type ComplexityRoot struct {
 		CreateTodo       func(childComplexity int, input model.NewTodo) int
 		CreateUser       func(childComplexity int, input model.NewUser) int
 		DeleteAccount    func(childComplexity int) int
+		DeleteArticle    func(childComplexity int, input model.DeleteArticleParam) int
 		DeleteTodo       func(childComplexity int, input model.DeleteTodoParam) int
 		MarkTodoFinished func(childComplexity int, input model.MarkTodoForm) int
 	}
@@ -70,15 +75,22 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		Login      func(childComplexity int, input *model.LoginUserForm) int
-		Todos      func(childComplexity int, input model.GetTodoParam) int
-		VerifyUser func(childComplexity int) int
+		GetPossibleSegments func(childComplexity int) int
+		Login               func(childComplexity int, input *model.LoginUserForm) int
+		Todos               func(childComplexity int, input model.GetTodoParam) int
+		VerifyUser          func(childComplexity int) int
 	}
 
 	ReturnUser struct {
 		Email    func(childComplexity int) int
 		UserID   func(childComplexity int) int
 		UserName func(childComplexity int) int
+	}
+
+	SegmentTypeInfo struct {
+		ID              func(childComplexity int) int
+		TypeDescription func(childComplexity int) int
+		TypeName        func(childComplexity int) int
 	}
 
 	Todo struct {
@@ -107,11 +119,13 @@ type MutationResolver interface {
 	DeleteAccount(ctx context.Context) (*model.Info, error)
 	DeleteTodo(ctx context.Context, input model.DeleteTodoParam) (*model.Info, error)
 	CreateArticle(ctx context.Context, input model.NewArticleParam) (*model.NewArticleInfo, error)
+	DeleteArticle(ctx context.Context, input model.DeleteArticleParam) (*model.Info, error)
 }
 type QueryResolver interface {
 	Todos(ctx context.Context, input model.GetTodoParam) (*model.GetTodoInfo, error)
 	Login(ctx context.Context, input *model.LoginUserForm) (*model.LoginInfo, error)
 	VerifyUser(ctx context.Context) (*model.Info, error)
+	GetPossibleSegments(ctx context.Context) (*model.AllSegmentTypes, error)
 }
 
 // endregion ************************** generated!.gotpl **************************
@@ -131,6 +145,13 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 	ec := newExecutionContext(nil, e, nil)
 	_ = ec
 	switch typeName + "." + field {
+
+	case "AllSegmentTypes.segmentTypes":
+		if e.ComplexityRoot.AllSegmentTypes.SegmentTypes == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AllSegmentTypes.SegmentTypes(childComplexity), true
 
 	case "GetTodoInfo.message":
 		if e.ComplexityRoot.GetTodoInfo.Message == nil {
@@ -222,6 +243,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteAccount(childComplexity), true
+	case "Mutation.deleteArticle":
+		if e.ComplexityRoot.Mutation.DeleteArticle == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteArticle_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteArticle(childComplexity, args["input"].(model.DeleteArticleParam)), true
 	case "Mutation.deleteTodo":
 		if e.ComplexityRoot.Mutation.DeleteTodo == nil {
 			break
@@ -263,6 +295,13 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.NewArticleInfo.Success(childComplexity), true
+
+	case "Query.getPossibleSegments":
+		if e.ComplexityRoot.Query.GetPossibleSegments == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.GetPossibleSegments(childComplexity), true
 
 	case "Query.login":
 		if e.ComplexityRoot.Query.Login == nil {
@@ -311,6 +350,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ReturnUser.UserName(childComplexity), true
+
+	case "SegmentTypeInfo.id":
+		if e.ComplexityRoot.SegmentTypeInfo.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SegmentTypeInfo.ID(childComplexity), true
+	case "SegmentTypeInfo.typeDescription":
+		if e.ComplexityRoot.SegmentTypeInfo.TypeDescription == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SegmentTypeInfo.TypeDescription(childComplexity), true
+	case "SegmentTypeInfo.typeName":
+		if e.ComplexityRoot.SegmentTypeInfo.TypeName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SegmentTypeInfo.TypeName(childComplexity), true
 
 	case "Todo.done":
 		if e.ComplexityRoot.Todo.Done == nil {
@@ -370,6 +428,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	opCtx := graphql.GetOperationContext(ctx)
 	ec := newExecutionContext(opCtx, e, make(chan graphql.DeferredResult))
 	inputUnmarshalMap := graphql.BuildUnmarshalerMap(
+		ec.unmarshalInputDeleteArticleParam,
 		ec.unmarshalInputDeleteTodoParam,
 		ec.unmarshalInputGetTodoParam,
 		ec.unmarshalInputLoginUserForm,
@@ -471,6 +530,14 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 // Each function is generated once per unique object type, deduplicating the
 // switch statements that were previously inlined in every fieldContext_* function.
 
+func (ec *executionContext) childFields_AllSegmentTypes(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "segmentTypes":
+		return ec.fieldContext_AllSegmentTypes_segmentTypes(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AllSegmentTypes", field.Name)
+}
+
 func (ec *executionContext) childFields_GetTodoInfo(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "success":
@@ -527,6 +594,18 @@ func (ec *executionContext) childFields_ReturnUser(ctx context.Context, field gr
 		return ec.fieldContext_ReturnUser_email(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type ReturnUser", field.Name)
+}
+
+func (ec *executionContext) childFields_SegmentTypeInfo(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "typeName":
+		return ec.fieldContext_SegmentTypeInfo_typeName(ctx, field)
+	case "typeDescription":
+		return ec.fieldContext_SegmentTypeInfo_typeDescription(ctx, field)
+	case "id":
+		return ec.fieldContext_SegmentTypeInfo_id(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SegmentTypeInfo", field.Name)
 }
 
 func (ec *executionContext) childFields_Todo(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -701,6 +780,20 @@ func (ec *executionContext) field_Mutation_createUser_args(ctx context.Context, 
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_deleteArticle_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.DeleteArticleParam, error) {
+			return ec.unmarshalNDeleteArticleParam2githubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐDeleteArticleParam(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_deleteTodo_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -830,6 +923,38 @@ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArg
 // endregion ***************************** args.gotpl *****************************
 
 // region    **************************** field.gotpl *****************************
+
+func (ec *executionContext) _AllSegmentTypes_segmentTypes(ctx context.Context, field graphql.CollectedField, obj *model.AllSegmentTypes) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AllSegmentTypes_segmentTypes(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SegmentTypes, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.SegmentTypeInfo) graphql.Marshaler {
+			return ec.marshalOSegmentTypeInfo2ᚕᚖgithubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐSegmentTypeInfoᚄ(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AllSegmentTypes_segmentTypes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AllSegmentTypes",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_SegmentTypeInfo(ctx, field)
+		},
+	}
+	return fc, nil
+}
 
 func (ec *executionContext) _GetTodoInfo_success(ctx context.Context, field graphql.CollectedField, obj *model.GetTodoInfo) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
@@ -1285,6 +1410,50 @@ func (ec *executionContext) fieldContext_Mutation_createArticle(ctx context.Cont
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_deleteArticle(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteArticle(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteArticle(ctx, fc.Args["input"].(model.DeleteArticleParam))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Info) graphql.Marshaler {
+			return ec.marshalNInfo2ᚖgithubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐInfo(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_deleteArticle(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Info(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_deleteArticle_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _NewArticleInfo_success(ctx context.Context, field graphql.CollectedField, obj *model.NewArticleInfo) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -1474,6 +1643,38 @@ func (ec *executionContext) fieldContext_Query_verifyUser(_ context.Context, fie
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_getPossibleSegments(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_getPossibleSegments(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().GetPossibleSegments(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AllSegmentTypes) graphql.Marshaler {
+			return ec.marshalNAllSegmentTypes2ᚖgithubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐAllSegmentTypes(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_getPossibleSegments(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AllSegmentTypes(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query___type(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -1617,6 +1818,75 @@ func (ec *executionContext) _ReturnUser_email(ctx context.Context, field graphql
 }
 func (ec *executionContext) fieldContext_ReturnUser_email(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("ReturnUser", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _SegmentTypeInfo_typeName(ctx context.Context, field graphql.CollectedField, obj *model.SegmentTypeInfo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SegmentTypeInfo_typeName(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TypeName, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SegmentTypeInfo_typeName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SegmentTypeInfo", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _SegmentTypeInfo_typeDescription(ctx context.Context, field graphql.CollectedField, obj *model.SegmentTypeInfo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SegmentTypeInfo_typeDescription(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TypeDescription, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SegmentTypeInfo_typeDescription(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SegmentTypeInfo", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _SegmentTypeInfo_id(ctx context.Context, field graphql.CollectedField, obj *model.SegmentTypeInfo) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SegmentTypeInfo_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int32) graphql.Marshaler {
+			return ec.marshalNInt2int32(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SegmentTypeInfo_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SegmentTypeInfo", field, false, false, errors.New("field of type Int does not have child fields"))
 }
 
 func (ec *executionContext) _Todo_id(ctx context.Context, field graphql.CollectedField, obj *model.Todo) (ret graphql.Marshaler) {
@@ -2862,6 +3132,36 @@ func (ec *executionContext) fieldContext___Type_isOneOf(_ context.Context, field
 
 // region    **************************** input.gotpl *****************************
 
+func (ec *executionContext) unmarshalInputDeleteArticleParam(ctx context.Context, obj any) (model.DeleteArticleParam, error) {
+	var it model.DeleteArticleParam
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"articleID"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "articleID":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("articleID"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ArticleID = data
+		}
+	}
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputDeleteTodoParam(ctx context.Context, obj any) (model.DeleteTodoParam, error) {
 	var it model.DeleteTodoParam
 	if obj == nil {
@@ -3115,6 +3415,44 @@ func (ec *executionContext) unmarshalInputNewUser(ctx context.Context, obj any) 
 
 // region    **************************** object.gotpl ****************************
 
+var allSegmentTypesImplementors = []string{"AllSegmentTypes"}
+
+func (ec *executionContext) _AllSegmentTypes(ctx context.Context, sel ast.SelectionSet, obj *model.AllSegmentTypes) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, allSegmentTypesImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AllSegmentTypes")
+		case "segmentTypes":
+			out.Values[i] = ec._AllSegmentTypes_segmentTypes(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
 var getTodoInfoImplementors = []string{"GetTodoInfo"}
 
 func (ec *executionContext) _GetTodoInfo(ctx context.Context, sel ast.SelectionSet, obj *model.GetTodoInfo) graphql.Marshaler {
@@ -3316,6 +3654,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "deleteArticle":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteArticle(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -3471,6 +3816,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "getPossibleSegments":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_getPossibleSegments(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___type(ctx, field)
@@ -3530,6 +3897,54 @@ func (ec *executionContext) _ReturnUser(ctx context.Context, sel ast.SelectionSe
 			}
 		case "email":
 			out.Values[i] = ec._ReturnUser_email(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var segmentTypeInfoImplementors = []string{"SegmentTypeInfo"}
+
+func (ec *executionContext) _SegmentTypeInfo(ctx context.Context, sel ast.SelectionSet, obj *model.SegmentTypeInfo) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, segmentTypeInfoImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SegmentTypeInfo")
+		case "typeName":
+			out.Values[i] = ec._SegmentTypeInfo_typeName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "typeDescription":
+			out.Values[i] = ec._SegmentTypeInfo_typeDescription(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "id":
+			out.Values[i] = ec._SegmentTypeInfo_id(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -4052,6 +4467,20 @@ func (ec *executionContext) ___Type(ctx context.Context, sel ast.SelectionSet, o
 
 // region    ***************************** type.gotpl *****************************
 
+func (ec *executionContext) marshalNAllSegmentTypes2githubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐAllSegmentTypes(ctx context.Context, sel ast.SelectionSet, v model.AllSegmentTypes) graphql.Marshaler {
+	return ec._AllSegmentTypes(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNAllSegmentTypes2ᚖgithubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐAllSegmentTypes(ctx context.Context, sel ast.SelectionSet, v *model.AllSegmentTypes) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._AllSegmentTypes(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNBoolean2bool(ctx context.Context, v any) (bool, error) {
 	res, err := graphql.UnmarshalBoolean(v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -4066,6 +4495,11 @@ func (ec *executionContext) marshalNBoolean2bool(ctx context.Context, sel ast.Se
 		}
 	}
 	return res
+}
+
+func (ec *executionContext) unmarshalNDeleteArticleParam2githubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐDeleteArticleParam(ctx context.Context, v any) (model.DeleteArticleParam, error) {
+	res, err := ec.unmarshalInputDeleteArticleParam(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) unmarshalNDeleteTodoParam2githubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐDeleteTodoParam(ctx context.Context, v any) (model.DeleteTodoParam, error) {
@@ -4168,6 +4602,16 @@ func (ec *executionContext) unmarshalNNewTodo2githubᚗcomᚋ1VewtonᚋMaterialS
 func (ec *executionContext) unmarshalNNewUser2githubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐNewUser(ctx context.Context, v any) (model.NewUser, error) {
 	res, err := ec.unmarshalInputNewUser(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNSegmentTypeInfo2ᚖgithubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐSegmentTypeInfo(ctx context.Context, sel ast.SelectionSet, v *model.SegmentTypeInfo) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._SegmentTypeInfo(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNString2string(ctx context.Context, v any) (string, error) {
@@ -4388,6 +4832,25 @@ func (ec *executionContext) marshalOReturnUser2ᚖgithubᚗcomᚋ1VewtonᚋMater
 		return graphql.Null
 	}
 	return ec._ReturnUser(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOSegmentTypeInfo2ᚕᚖgithubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐSegmentTypeInfoᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.SegmentTypeInfo) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNSegmentTypeInfo2ᚖgithubᚗcomᚋ1VewtonᚋMaterialScienceTVᚋbackendᚋgraphᚋmodelᚐSegmentTypeInfo(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) unmarshalOString2ᚖstring(ctx context.Context, v any) (*string, error) {

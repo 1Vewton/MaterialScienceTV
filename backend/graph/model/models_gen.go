@@ -2,6 +2,14 @@
 
 package model
 
+type AllSegmentTypes struct {
+	SegmentTypes []*SegmentTypeInfo `json:"segmentTypes,omitempty"`
+}
+
+type DeleteArticleParam struct {
+	ArticleID string `json:"articleID"`
+}
+
 type DeleteTodoParam struct {
 	TodoID string `json:"todoID"`
 }
@@ -68,6 +76,12 @@ type ReturnUser struct {
 	UserName string `json:"userName"`
 	UserID   string `json:"userID"`
 	Email    string `json:"email"`
+}
+
+type SegmentTypeInfo struct {
+	TypeName        string `json:"typeName"`
+	TypeDescription string `json:"typeDescription"`
+	ID              int32  `json:"id"`
 }
 
 type Todo struct {

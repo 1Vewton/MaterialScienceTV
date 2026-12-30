@@ -51,6 +51,18 @@ type NewArticleInfo{
   articleID: String!
 }
 
+# SegmentTypeInfo shows the info for segment type
+type SegmentTypeInfo{
+  typeName: String!
+  typeDescription: String!
+  id: Int!
+}
+
+# AllSegmentTypes defines the return for fetching all segment types
+type AllSegmentTypes{
+  segmentTypes: [SegmentTypeInfo!]
+}
+
 # NewTodo defines schema for creating todo
 input NewTodo {
   text: String!
@@ -91,6 +103,11 @@ input NewArticleParam{
   articleName: String!
 }
 
+# DeleteArticleParam defines the parameter for deleting param
+input DeleteArticleParam{
+  articleID: String!
+}
+
 # Mutation: Change data
 type Mutation {
   # createTodo creates new todo
@@ -106,6 +123,7 @@ type Mutation {
   # createArticle creates article
   createArticle(input: NewArticleParam!): NewArticleInfo!
   # deleteArticle deletes one article
+  deleteArticle(input: DeleteArticleParam!): Info!
 }
 
 # Query: Get data
@@ -116,4 +134,6 @@ type Query {
   login(input: LoginUserForm): LoginInfo!
   # verifyUser verifies user
   verifyUser: Info!
+  # getPossibleSegments gets all possible segments
+  getPossibleSegments: AllSegmentTypes!
 }

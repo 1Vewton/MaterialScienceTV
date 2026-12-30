@@ -96,7 +96,7 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 	)
 	segment1ID := uuid.NewString()
 	segment1, err := segments.NewSegment(
-		types.Markdown,
+		types.Markdown.GetID(),
 		segment1ID,
 		articleID,
 		0,
@@ -112,7 +112,7 @@ func TestSegmentAndArticlesCRUD(t *testing.T) {
 	}
 	segment2ID := uuid.NewString()
 	segment2, err := segments.NewSegment(
-		types.Markdown,
+		types.Markdown.GetID(),
 		segment2ID,
 		articleID,
 		1,
@@ -280,7 +280,7 @@ func TestDeletetion(t *testing.T) {
 	)
 	segment1ID := uuid.NewString()
 	segment1, err := segments.NewSegment(
-		types.Markdown,
+		types.Markdown.GetID(),
 		segment1ID,
 		articleID,
 		0,
@@ -296,7 +296,7 @@ func TestDeletetion(t *testing.T) {
 	}
 	segment2ID := uuid.NewString()
 	segment2, err := segments.NewSegment(
-		types.Markdown,
+		types.Markdown.GetID(),
 		segment2ID,
 		articleID,
 		1,
@@ -518,7 +518,7 @@ func TestSegmentMarshalAndUnmarshal(t *testing.T) {
 		whiteColor,
 	)
 	newSegmentAdded, err := segments.NewSegment(
-		types.Markdown,
+		types.Markdown.GetID(),
 		segmentID,
 		articleID,
 		0,
@@ -560,7 +560,7 @@ func TestSegmentMarshalAndUnmarshal(t *testing.T) {
 		whiteColor,
 	)
 	newSegmentAdded2, err := segments.NewSegment(
-		types.Markdown,
+		types.Markdown.GetID(),
 		segmentID2,
 		articleID,
 		1,

@@ -16,7 +16,7 @@ import (
 type SegmentData struct {
 	SegmentID         string `gorm:"primaryKey"`
 	ArticleBelongedID string
-	SegmentType       types.SegmentType
+	SegmentType       int
 	Sequence          int
 	// data stored in MsgPack format
 	Data []byte
@@ -24,7 +24,7 @@ type SegmentData struct {
 
 // NewSegment creates new segment
 func NewSegment(
-	segmentType types.SegmentType,
+	segmentType int,
 	id string,
 	articleID string,
 	sequence int,
@@ -51,7 +51,7 @@ func (s *SegmentData) GetContent() (form.SegmentInterface, error) {
 		)
 	}
 	switch s.SegmentType {
-	case types.Markdown:
+	case types.Markdown.GetID():
 		return markdown.FromBytes(
 			s.Data,
 		)

@@ -17,6 +17,7 @@ import (
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/database"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/database/redismanager"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/repr/articles"
+	"github.com/1Vewton/MaterialScienceTV/backend/internal/segments/types"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/todos"
 	"github.com/1Vewton/MaterialScienceTV/backend/internal/user"
 	"github.com/1Vewton/MaterialScienceTV/backend/pkg/config"
@@ -332,6 +333,61 @@ func (r *mutationResolver) CreateArticle(ctx context.Context, input model.NewArt
 	}, nil
 }
 
+// DeleteArticle is the resolver for the deleteArticle field.
+func (r *mutationResolver) DeleteArticle(ctx context.Context, input model.DeleteArticleParam) (*model.Info, error) {
+	verifiedUser, userExists, err := VerifyUserFromCookie(
+		ctx,
+		redismanager.RedisClient,
+		database.DataBase,
+	)
+	if err != nil {
+		return &model.Info{
+			Success: false,
+			Message: err.Error(),
+		}, err
+	}
+	if !userExists {
+		msg := "The user does not exists"
+		return &model.Info{
+			Success: false,
+			Message: msg,
+		}, errors.New(msg)
+	}
+	articleExists, err := articles.ArticleExists(
+		ctx,
+		database.DataBase,
+		input.ArticleID,
+	)
+	if err != nil {
+		return &model.Info{
+			Success: false,
+			Message: err.Error(),
+		}, err
+	}
+	if !articleExists {
+		msg := "you cannot delete an article that does not exist"
+		return &model.Info{
+			Success: false,
+			Message: msg,
+		}, errors.New(msg)
+	}
+	err = articles.DeleteArticle(
+		ctx,
+		database.DataBase,
+		input.ArticleID,
+		verifiedUser.UserID,
+	)
+	if err != nil {
+		return &model.Info{
+			Success: false,
+			Message: err.Error(),
+		}, err
+	}
+	return &model.Info{
+		Success: true,
+	}, nil
+}
+
 // Todos is the resolver for the todos field.
 func (r *queryResolver) Todos(ctx context.Context, input model.GetTodoParam) (*model.GetTodoInfo, error) {
 	verifiedUser, userExists, err := VerifyUserFromCookie(
@@ -346,10 +402,11 @@ func (r *queryResolver) Todos(ctx context.Context, input model.GetTodoParam) (*m
 		}, err
 	}
 	if !userExists {
+		msg := "The user does not exists"
 		return &model.GetTodoInfo{
 			Success: false,
-			Message: "the token points to a invalid user",
-		}, err
+			Message: msg,
+		}, errors.New(msg)
 	}
 	var fetchedTodos []*todos.Todo
 	if input.FutureRange != nil {
@@ -573,6 +630,25 @@ func (r *queryResolver) VerifyUser(ctx context.Context) (*model.Info, error) {
 	return &model.Info{
 		Success: true,
 	}, nil
+}
+
+// GetPossibleSegments is the resolver for the getPossibleSegments field.
+func (r *queryResolver) GetPossibleSegments(ctx context.Context) (*model.AllSegmentTypes, error) {
+	result := &model.AllSegmentTypes{
+		SegmentTypes: []*model.SegmentTypeInfo{},
+	}
+	allSegmentTypes := types.GetAllSegmentTypes()
+	for _, data := range allSegmentTypes {
+		result.SegmentTypes = append(
+			result.SegmentTypes,
+			&model.SegmentTypeInfo{
+				TypeName:        data.Name,
+				TypeDescription: data.Description,
+				ID:              int32(data.ID),
+			},
+		)
+	}
+	return result, nil
 }
 
 // Mutation returns MutationResolver implementation.
