@@ -5,7 +5,7 @@ type Type string
 
 const (
 	// English defines type of language en
-	Englsh Type = "en"
+	English Type = "en"
 	// Chinese defines type of language zh
 	Chinese Type = "ch"
 )
@@ -13,7 +13,7 @@ const (
 // GetAllTypes gets all available types
 func GetAllTypes() []Type {
 	return []Type{
-		Englsh,
+		English,
 		Chinese,
 	}
 }

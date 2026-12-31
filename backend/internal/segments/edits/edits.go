@@ -59,7 +59,7 @@ func (ol OperationsList) GetOperationWithID(
 	return ol[id]
 }
 
-// IsOperationSupportedOnSegmentType
+// IsOperationSupportedOnSegmentType checks if certain operation is supported on this segment type
 func (ol OperationsList) IsOperationSupportedOnSegmentType(
 	id int,
 	typeID int,
