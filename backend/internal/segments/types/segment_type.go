@@ -43,5 +43,6 @@ var Table = DefineSegmentType(
 func GetAllSegmentTypes() []*SegmentType {
 	return []*SegmentType{
 		Markdown,
+		Table,
 	}
 }
